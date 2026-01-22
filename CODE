@@ -1,0 +1,43 @@
+# Instalasi library yang dibutuhkan
+!pip install -U sentence-transformers pillow pandas numpy
+
+import pandas as pd
+import numpy as np
+
+# 1. MEMBUAT DATA MENTAH
+data = {
+    'ID': [1, 2, 3, 4, 5, 6],
+    'Material': ['Botol', 'Kaleng', np.nan, 'Botol', 'Kardus', 'Kaleng'],
+    'Berat_Gram': [150, 200, 180, 5000, 160, 190],
+    'Kondisi': ['Bersih', 'Kotor', 'Bersih', 'Kotor', 'Bersih', 'Bersih']
+}
+df_raw = pd.DataFrame(data)
+
+# 2. PROSES PREPROCESSING
+df_clean = df_raw.copy()
+
+# A. Handling Missing Value (NaN diisi Modus)
+df_clean['Material'] = df_clean['Material'].fillna(df_clean['Material'].mode()[0])
+
+# B. Handling Outlier (5000g diganti Median)
+median_val = df_clean.loc[df_clean['Berat_Gram'] <= 1000, 'Berat_Gram'].median()
+df_clean.loc[df_clean['Berat_Gram'] > 1000, 'Berat_Gram'] = median_val
+
+# C. Encoding (Ubah Teks jadi Angka 0/1)
+df_final = pd.get_dummies(df_clean, columns=['Material', 'Kondisi'])
+
+# 3. MENAMPILKAN HASIL YANG RAPI
+print("="*30)
+print("1. DATA MENTAH (KOTOR)")
+print("="*30)
+print(df_raw)
+print(f"\nBerat Tertinggi: {df_raw['Berat_Gram'].max()} gram (OUTLIER!)")
+
+print("\n" + "="*50)
+print("2. DATA SETELAH PREPROCESSING (BERSIH & TER-ENCODING)")
+print("="*50)
+# Menampilkan 5 kolom pertama saja agar muat di layar
+print(df_final.iloc[:, :7])
+print(f"\nBerat Tertinggi Sekarang: {df_final['Berat_Gram'].max()} gram (NORMAL)")
+print("="*50)
+
